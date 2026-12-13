@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  MMImage is the still-image layer of the MM stack. It validates, decodes,
+  encodes and downscales JPEG and PNG data.
+
+  Boundaries:
+  - No network. HTTP and multipart loading live in Get.
+  - No UI and no MMKit dependency. Display frames and surfaces live in
+    MMUIKit.
+  - The package returns CGImage and Data. The caller decides how to present
+    or store them.
+  - Image I/O can report a partial JPEG as an image. Completeness is checked
+    before a decode result is trusted.
+  - Images may show people. Fixtures are synthetic or sanitized; real camera
+    pictures are never committed.
+
+  Platforms: iOS 15+, macOS 13+, tvOS 15+, visionOS 1+.
+
+rules:
+  specs:
+    - Write specs in simple English; the owner reads English but is not a native
+      speaker - prefer short sentences over specification jargon
