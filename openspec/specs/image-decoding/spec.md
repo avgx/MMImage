@@ -7,14 +7,14 @@ Recognize complete JPEG and PNG data, say why data is unusable, and decode it at
 ## Requirements
 
 ### Requirement: Supported formats
-The package SHALL accept JPEG and PNG data. Data that is not a JPEG or PNG image SHALL fail with `notAnImage`.
+Inspection SHALL recognize JPEG and PNG data by their signatures. Data without either signature SHALL fail inspection with `notAnImage`.
 
 #### Scenario: HTML error page
 - **WHEN** the bytes are an HTML page served with status 200
 - **THEN** inspection fails with `notAnImage`
 
 ### Requirement: Completeness
-A recognized image SHALL have its end marker and a complete Image I/O status. A JPEG SHALL end with `FF D9`; a PNG SHALL end with the `IEND` chunk. A known image that is incomplete SHALL fail with `truncated`.
+A recognized image SHALL have its end marker and a complete Image I/O status. A JPEG SHALL end with `FF D9`; a PNG SHALL end with the `IEND` chunk. Inspection SHALL return `truncated` for data with a recognized signature when it fails the end-marker, Image I/O type, completion status, or pixel size checks.
 
 #### Scenario: JPEG without EOI
 - **WHEN** a valid JPEG is cut before its `FF D9` marker
@@ -22,6 +22,10 @@ A recognized image SHALL have its end marker and a complete Image I/O status. A 
 
 #### Scenario: PNG without IEND
 - **WHEN** a valid PNG is cut before its `IEND` chunk
+- **THEN** inspection fails with `truncated`
+
+#### Scenario: Image signature and end marker with an invalid body
+- **WHEN** the data has a JPEG signature and end marker but Image I/O cannot identify a complete image with a pixel size
 - **THEN** inspection fails with `truncated`
 
 ### Requirement: Pixel size
